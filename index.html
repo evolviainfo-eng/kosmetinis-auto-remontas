@@ -30,10 +30,11 @@
   --ui:cubic-bezier(.16,1,.30,1); --move:cubic-bezier(.25,1,.30,1);
   --t-press:100ms; --t-hover:140ms; --t-fade:380ms; --t-move:560ms;
 
-  --gap:28px; --pad:44px; --sec:168px;
+  --gap:28px; --pad:44px; --sec:168px; --navh:76px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:clip;scroll-behavior:smooth}
+section[id]{scroll-margin-top:calc(var(--navh) + 12px)}
 body{
   background:var(--paper);color:var(--ink);
   font-family:'Archivo',-apple-system,'Segoe UI',sans-serif;
@@ -62,7 +63,7 @@ p{text-wrap:pretty}
 .cap{font-size:var(--fs-s);line-height:1.45;color:var(--ink-2)}
 
 /* ---------- nav ---------- */
-.nav{position:sticky;top:0;z-index:60;background:rgba(242,239,231,.88);
+.nav{position:sticky;top:0;z-index:80;background:rgba(242,239,231,.88);
   -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);
   border-bottom:1px solid transparent;transition:border-color var(--t-fade) var(--ui)}
 .nav.is-stuck{border-bottom-color:var(--line)}
@@ -120,13 +121,14 @@ section{padding:var(--sec) 0}
 .sec-head h2{max-width:16ch}
 
 /* diptychs */
-.dip{margin-top:118px;align-items:start}
-.dip .fa{grid-column:1/6}
-.dip .fb{grid-column:7/13;margin-top:78px}
-.dip.alt .fa{grid-column:1/7}
-.dip.alt .fb{grid-column:8/13;margin-top:0}
-.dip .meta{grid-column:1/5;margin-top:26px}
-.dip.alt .meta{grid-column:8/13;margin-top:26px}
+.dip{margin-top:118px;align-items:end}
+.pairbox{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.pairbox .fig img{width:100%;display:block}
+.dip-1 .pairbox{grid-column:1/9}   .dip-1 .meta{grid-column:10/13}
+.dip-2 .pairbox{grid-column:5/13}  .dip-2 .meta{grid-column:1/4}
+.dip-3 .pairbox{grid-column:1/10}  .dip-3 .meta{grid-column:10/13}
+.dip .meta{padding-bottom:4px}
+.dip .meta .cap{margin-top:8px}
 .lbl{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:14px;color:var(--ink-2)}
 .lbl b{font-weight:500;color:var(--ink)}
 .quote{margin-top:118px;border-top:1px solid var(--line);padding-top:34px;
@@ -326,6 +328,53 @@ html.js.hero-go .plate-c{clip-path:inset(0 0 0 0);transition:clip-path 820ms var
 html.js.hero-go .brand .bm{clip-path:inset(0 0 0 0);transition:clip-path 640ms var(--move) 40ms}
 html.js.hero-go .brand .bw{clip-path:inset(0 0 0 0);transition:clip-path 640ms var(--move) 200ms}
 
+/* ---------- lenis ---------- */
+html.lenis,html.lenis body{height:auto}
+html.lenis-smooth{scroll-behavior:auto!important}
+html.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+html.lenis-stopped{overflow:hidden}
+
+/* ---------- pair wipe + stagger ---------- */
+html.js .rise .wipe{clip-path:inset(0 100% 0 0)}
+html.js .rise.is-in .wipe{clip-path:inset(0 0 0 0);transition:clip-path 880ms var(--move) 220ms}
+.strip figure:nth-child(1){--rd:0ms}
+.strip figure:nth-child(2){--rd:70ms}
+.strip figure:nth-child(3){--rd:140ms}
+.strip figure:nth-child(4){--rd:210ms}
+html.js .strip figure{opacity:0;transform:translateY(14px)}
+html.js .strip.is-in figure,html.js .rise.is-in .strip figure{opacity:1;transform:none;
+  transition:opacity var(--t-fade) linear var(--rd),transform var(--t-move) var(--move) var(--rd)}
+
+/* ---------- mobile menu ---------- */
+.burger{display:none;width:44px;height:44px;border:0;background:none;cursor:pointer;
+  position:relative;margin-right:-10px}
+.burger span{position:absolute;left:11px;width:22px;height:1.5px;background:var(--ink);
+  transition:transform var(--t-hover) var(--ui),opacity 120ms linear}
+.burger span:nth-child(1){top:19px}
+.burger span:nth-child(2){top:25px}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(3px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){transform:translateY(-3px) rotate(-45deg)}
+.menu{position:fixed;inset:0;z-index:70;background:var(--paper);
+  padding:calc(var(--navh) + 24px) var(--pad) 32px;overflow-y:auto;overscroll-behavior:contain}
+html.js .menu{opacity:0;transition:opacity 260ms linear}
+html.js .menu.open{opacity:1}
+.menu-in{display:flex;flex-direction:column;height:100%}
+.menu-in>a{display:flex;align-items:baseline;gap:16px;padding:20px 0;
+  border-bottom:1px solid var(--line);font-size:26px;font-weight:300;letter-spacing:-.02em}
+.menu-in>a span{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:var(--fs-m);
+  letter-spacing:.16em;color:var(--ink-2)}
+html.js .menu-in>a,html.js .menu-foot{opacity:0;transform:translateY(14px)}
+html.js .menu.open .menu-in>a,html.js .menu.open .menu-foot{opacity:1;transform:none;
+  transition:opacity 300ms linear var(--md,0ms),transform 480ms var(--move) var(--md,0ms)}
+.menu-foot{margin-top:auto;padding-top:36px}
+.menu-tel{display:inline-block;font-size:24px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.menu-foot .cap{margin-top:16px}
+html.menu-open,html.menu-open body{overflow:hidden}
+html.menu-open .callbar{display:none}
+html.menu-open .nav{position:fixed;top:0;left:0;right:0}
+.menu::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--navh);
+  background:var(--paper);border-bottom:1px solid var(--line)}
+
 /* ---------- responsive ---------- */
 @media (max-width:1140px){
   :root{--fs-d:52px;--fs-h:34px;--fs-t:22px;--sec:118px;--pad:32px;--gap:22px}
@@ -345,10 +394,9 @@ html.js.hero-go .brand .bw{clip-path:inset(0 0 0 0);transition:clip-path 640ms v
   .rail div:first-child{border-top:0}
   .sec-head{grid-template-columns:1fr;gap:24px;align-items:start}
   .sec-head h2{max-width:20ch}
-  .dip{margin-top:72px;grid-template-columns:1fr 1fr;gap:14px}
-  .dip .fa,.dip.alt .fa{grid-column:1/2}
-  .dip .fb,.dip.alt .fb{grid-column:2/3;margin-top:0}
-  .dip .meta,.dip.alt .meta{grid-column:1/3;margin-top:18px}
+  .dip{margin-top:64px;grid-template-columns:1fr;gap:18px}
+  .dip .pairbox,.dip .meta{grid-column:auto!important}
+  .dip .meta{padding-bottom:0}
   .quote{grid-template-columns:1fr;gap:20px;margin-top:72px}
   .quote p{font-size:var(--fs-t)}
   .steps{margin-top:40px}
@@ -366,10 +414,18 @@ html.js.hero-go .brand .bw{clip-path:inset(0 0 0 0);transition:clip-path 640ms v
   .callbar{display:flex}
   body{padding-bottom:0}
   .nav-links{display:none}
+  .burger{display:block}
+  .nav-tel{display:none}
+  .reg-plate{position:sticky;top:var(--navh);z-index:3;order:-1;
+    padding-bottom:14px;background:var(--paper)}
+  .reg-list{padding-top:6px}
 }
 @media (max-width:620px){
+  .pairbox{grid-template-columns:1fr}
+  .menu-in>a{font-size:23px;padding:17px 0}
   :root{--fs-d:36px;--fs-h:26px;--fs-t:20px;--fs-b:16px;--pad:20px;--sec:80px}
   .nav-in{height:64px}
+  :root{--navh:64px}
   .brand .bm{height:32px}
   .brand .bw{height:19px}
   .panel{padding:22px 20px}
@@ -409,8 +465,25 @@ html.js.hero-go .brand .bw{clip-path:inset(0 0 0 0);transition:clip-path 640ms v
       <a href="#kontaktai">Kontaktai</a>
     </nav>
     <a class="btn nav-tel num" href="tel:+37061266661">+370 612 66661</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Atidaryti meniu">
+      <span></span><span></span>
+    </button>
   </div>
 </header>
+
+<div class="menu" id="menu" hidden data-lenis-prevent>
+  <nav class="menu-in" aria-label="Pagrindinis meniu">
+    <a href="#irodymas"><span>01</span>Prieš ir po</a>
+    <a href="#metodas"><span>02</span>Metodas</a>
+    <a href="#registras"><span>03</span>Darbų registras</a>
+    <a href="#paslaugos"><span>04</span>Paslaugos</a>
+    <a href="#kontaktai"><span>05</span>Užklausa ir kontaktai</a>
+    <div class="menu-foot">
+      <a class="num menu-tel" href="tel:+37061266661">+370 612 66661</a>
+      <p class="cap">Minijos g. 33, Klaipėda<br>Darbo laikas derinamas telefonu</p>
+    </div>
+  </nav>
+</div>
 
 <main id="top">
 
@@ -478,57 +551,60 @@ html.js.hero-go .brand .bw{clip-path:inset(0 0 0 0);transition:clip-path 640ms v
       <p class="body">Lakuotame kėbule atsispindi tiesi šviesos juosta. Ten, kur metalas įlenktas, atspindys lūžta ir išsiskiria — būtent taip įlenkimas surandamas ir taip tikrinama, ar darbas baigtas. Žemiau — tie patys kadrai iš įmonės archyvo, be retušo.</p>
     </div>
 
-    <div class="dip g12 rise">
+    <div class="dip g12 rise dip-1"><div class="pairbox">
       <figure class="fig fig-zoom fa">
-        <img src="assets/p1-a-380.webp" srcset="assets/p1-a-380.webp 380w, assets/p1-a-760.webp 760w"
-             sizes="(max-width:900px) 46vw, 380px" width="864" height="1080" loading="lazy"
+        <img src="assets/p1-a-760.webp" srcset="assets/p1-a-380.webp 380w, assets/p1-a-760.webp 760w"
+             sizes="(max-width:620px) 92vw, (max-width:900px) 46vw, 440px" width="864" height="1080" loading="lazy"
              alt="Sidabrinio automobilio priekinis sparnas su įlenkimu">
         <span class="mono tag">Prieš</span>
       </figure>
-      <figure class="fig fig-zoom fb">
+      <figure class="fig fig-zoom fb wipe">
         <img src="assets/p1-b-760.webp" srcset="assets/p1-b-380.webp 380w, assets/p1-b-760.webp 760w"
-             sizes="(max-width:900px) 46vw, 480px" width="864" height="1080" loading="lazy"
+             sizes="(max-width:620px) 92vw, (max-width:900px) 46vw, 440px" width="864" height="1080" loading="lazy"
              alt="Tas pats sparnas po lyginimo — paviršius lygus">
         <span class="mono tag">Po</span>
       </figure>
+      </div>
       <div class="meta">
         <div class="lbl mono"><b>Priekinis sparnas</b><span>2020 03 25</span></div>
         <p class="cap">Sidabrinis metalikas. Įlenkimas ties durų briauna išlygintas nenuimant dangos.</p>
       </div>
     </div>
 
-    <div class="dip g12 alt rise">
+    <div class="dip g12 rise dip-2"><div class="pairbox">
       <figure class="fig fig-zoom fa">
         <img src="assets/p2-a-840.webp" srcset="assets/p2-a-420.webp 420w, assets/p2-a-840.webp 840w, assets/p2-a-1260.webp 1260w"
-             sizes="(max-width:900px) 46vw, 560px" width="1440" height="1152" loading="lazy"
+             sizes="(max-width:620px) 92vw, (max-width:900px) 46vw, 440px" width="1440" height="1152" loading="lazy"
              alt="Juodo automobilio priekinis sparnas su įlenkimu, matomu atspindyje">
         <span class="mono tag">Prieš</span>
       </figure>
-      <figure class="fig fig-zoom fb">
+      <figure class="fig fig-zoom fb wipe">
         <img src="assets/p2-b-840.webp" srcset="assets/p2-b-420.webp 420w, assets/p2-b-840.webp 840w, assets/p2-b-1260.webp 1260w"
-             sizes="(max-width:900px) 46vw, 420px" width="1440" height="1152" loading="lazy"
+             sizes="(max-width:620px) 92vw, (max-width:900px) 46vw, 440px" width="1440" height="1152" loading="lazy"
              alt="Tas pats juodas sparnas po meninio lyginimo">
         <span class="mono tag">Po</span>
       </figure>
+      </div>
       <div class="meta">
         <div class="lbl mono"><b>Priekinis sparnas</b><span>2025 10 10</span></div>
         <p class="cap">Juodas metalikas. Ant tamsaus lako atspindys rodo net menkiausią deformaciją.</p>
       </div>
     </div>
 
-    <div class="dip g12 rise">
+    <div class="dip g12 rise dip-3"><div class="pairbox">
       <figure class="fig fig-zoom fa">
         <img src="assets/p3-a-800.webp" srcset="assets/p3-a-400.webp 400w, assets/p3-a-800.webp 800w, assets/p3-a-1080.webp 1080w"
-             sizes="(max-width:900px) 46vw, 380px" width="1080" height="720" loading="lazy"
+             sizes="(max-width:620px) 92vw, (max-width:900px) 46vw, 440px" width="1080" height="720" loading="lazy"
              alt="Pilko automobilio sparnas su įspaudu prieš remontą">
         <span class="mono tag">Prieš</span>
       </figure>
-      <figure class="fig fig-zoom fb">
+      <figure class="fig fig-zoom fb wipe">
         <img src="assets/p3-b-800.webp" srcset="assets/p3-b-400.webp 400w, assets/p3-b-800.webp 800w, assets/p3-b-1080.webp 1080w"
-             sizes="(max-width:900px) 46vw, 480px" width="1080" height="720" loading="lazy"
+             sizes="(max-width:620px) 92vw, (max-width:900px) 46vw, 440px" width="1080" height="720" loading="lazy"
              alt="Tas pats pilkas sparnas po lyginimo">
         <span class="mono tag">Po</span>
       </figure>
+      </div>
       <div class="meta">
         <div class="lbl mono"><b>Priekinis sparnas</b><span>2020 08 12</span></div>
         <p class="cap">Pilkas metalikas. Įlenkimas ties sparno briauna — viena sudėtingiausių vietų.</p>
@@ -881,10 +957,67 @@ html.js.hero-go .brand .bw{clip-path:inset(0 0 0 0);transition:clip-path 640ms v
 }
 </script>
 
+<script src="assets/lenis.js" defer></script>
 <script>
 (function(){
   var root=document.documentElement;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var navH=function(){return parseInt(getComputedStyle(root).getPropertyValue('--navh'))||76;};
+
+  /* ---- smooth scroll (lenis, lerp-based; off under reduced motion) ---- */
+  var lenis=null;
+  function initLenis(){
+    if(reduce||!window.Lenis||window.matchMedia('(pointer:coarse)').matches) return;
+    lenis=new Lenis({lerp:0.1,smoothWheel:true,syncTouch:false,gestureOrientation:'vertical'});
+    function raf(t){lenis.raf(t);requestAnimationFrame(raf)}
+    requestAnimationFrame(raf);
+  }
+  if(window.Lenis) initLenis(); else window.addEventListener('load',initLenis);
+
+  function goTo(target){
+    var el=typeof target==='string'?document.querySelector(target):target;
+    if(!el) return;
+    if(lenis) lenis.scrollTo(el,{offset:-(navH()+12),duration:1.05});
+    else el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href');
+    if(id==='#'||id==='#top'){e.preventDefault();lenis?lenis.scrollTo(0,{duration:1.05}):window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});closeMenu();return;}
+    var el=document.querySelector(id);
+    if(!el) return;
+    e.preventDefault(); closeMenu(); goTo(el);
+    if(history.replaceState) history.replaceState(null,'',id);
+  });
+
+  /* ---- mobile menu ---- */
+  var burger=document.getElementById('burger'), menu=document.getElementById('menu');
+  var menuLinks=[].slice.call(menu.querySelectorAll('.menu-in>a'));
+  menuLinks.forEach(function(a,i){a.style.setProperty('--md',(80+i*55)+'ms')});
+  menu.querySelector('.menu-foot').style.setProperty('--md',(80+menuLinks.length*55)+'ms');
+  function openMenu(){
+    menu.hidden=false;
+    root.classList.add('menu-open');
+    if(lenis) lenis.stop();
+    requestAnimationFrame(function(){menu.classList.add('open')});
+    burger.setAttribute('aria-expanded','true');
+    burger.setAttribute('aria-label','Uždaryti meniu');
+  }
+  function closeMenu(){
+    if(!menu.classList.contains('open')&&menu.hidden) return;
+    menu.classList.remove('open');
+    burger.setAttribute('aria-expanded','false');
+    burger.setAttribute('aria-label','Atidaryti meniu');
+    root.classList.remove('menu-open');
+    if(lenis) lenis.start();
+    setTimeout(function(){ if(!menu.classList.contains('open')) menu.hidden=true; },280);
+  }
+  burger.addEventListener('click',function(){
+    menu.classList.contains('open')?closeMenu():openMenu();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
+  window.addEventListener('resize',function(){ if(window.innerWidth>900) closeMenu(); });
 
   /* ---- reveal (choreographed, once, fail-to-visible) ---- */
   var rises=[].slice.call(document.querySelectorAll('.rise'));
